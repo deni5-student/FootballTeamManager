@@ -124,4 +124,40 @@ public class TeamServiceTests
         Assert.Throws<InvalidOperationException>(() => service.CancelSignUp(match.Id, player));
     }
 
+    [Fact]
+    public void ConfirmAndLockLineup_ValidSignedUpPlayers_LocksMatchAndSetsSelectedPlayers()
+    {
+        // Arrange
+        var service = new TeamService();
+        var match = service.CreateMatch("Brøndby", DateTime.Now.AddDays(5));
+        var jane = service.Login("jane", "1234")!;
+        var bob = service.Login("bob", "1234")!;
+        service.SignUpForMatch(match.Id, jane);
+        service.SignUpForMatch(match.Id, bob);
+
+        // Act
+        service.ConfirmAndLockLineup(match.Id, new[] { jane });
+
+        // Assert
+        Assert.True(match.IsLocked);
+        Assert.Single(match.SelectedPlayers);
+        Assert.Equal(jane.Id, match.SelectedPlayers[0].Id);
+    }
+
+    [Fact]
+    public void ConfirmAndLockLineup_PlayerNotSignedUp_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var service = new TeamService();
+        var match = service.CreateMatch("Brøndby", DateTime.Now.AddDays(5));
+        var jane = service.Login("jane", "1234")!;
+        var lucas = service.Login("lucas", "1234")!;
+        service.SignUpForMatch(match.Id, jane);
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() =>
+            service.ConfirmAndLockLineup(match.Id, new[] { jane, lucas }));
+    }
+
+
 }

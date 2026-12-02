@@ -76,5 +76,22 @@ public class TeamService
 
         match.SignedUpPlayers.RemoveAll(p => p.Id == player.Id);
     }
+    public void ConfirmAndLockLineup(int matchId, IEnumerable<User> selectedPlayers)
+    {
+        var match = _matches.FirstOrDefault(m => m.Id == matchId)
+            ?? throw new ArgumentException("Kampen blev ikke fundet.", nameof(matchId));
+
+        var playersList = selectedPlayers.ToList();
+
+        // Acceptkriterie 3: Kun tilmeldte spillere kan udtages
+        if (playersList.Any(p => !match.SignedUpPlayers.Any(s => s.Id == p.Id)))
+        {
+            throw new InvalidOperationException("Kun spillere der har meldt sig til kampen kan udtages.");
+        }
+
+        match.SelectedPlayers.Clear();
+        match.SelectedPlayers.AddRange(playersList);
+        match.IsLocked = true;
+    }
 
 }
