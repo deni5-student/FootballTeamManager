@@ -32,4 +32,19 @@ public class TeamService
         }
         return _users.FirstOrDefault(u => u.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase) && u.Password == password);
     }
+
+    private readonly List<Match> _matches = new();
+    public IReadOnlyList<Match> Matches => _matches.AsReadOnly();
+
+    public Match CreateMatch(string opponent, DateTime matchDate)
+    {
+        if (string.IsNullOrWhiteSpace(opponent))
+        {
+            throw new ArgumentException("Modstander skal udfyldes.", nameof(opponent));
+        }
+
+        var match = new Match(_matches.Count + 1, opponent.Trim(), matchDate);
+        _matches.Add(match);
+        return match;
+    }
 }
