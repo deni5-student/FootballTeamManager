@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         {
             CoachWelcomeText.Text = $"Velkommen, {user.Name} (Træner)";
             CoachPanel.Visibility = Visibility.Visible;
+            RefreshCoachMatches();
         }
     }
 
@@ -145,6 +146,103 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             MessageBox.Show(ex.Message, "Bemærk");
+        }
+    }
+    private void RefreshCoachMatches()
+    {
+        int selectedIndex = CoachMatchesList.SelectedIndex;
+        CoachMatchesList.Items.Clear();
+
+        foreach (var m in _teamService.Matches)
+        {
+            string lockTag = m.IsLocked ? $"🔒 LÅST ({m.SelectedPlayers.Count} udtaget)" : $"🟢 Åben ({m.SignedUpPlayers.Count} tilmeldt)";
+            CoachMatchesList.Items.Add(new ListBoxItem
+            {
+                Content = $"{m.MatchDate:dd-MM-yyyy} | {m.Opponent} | {lockTag}",
+                Tag = m
+            });
+        }
+
+        if (selectedIndex >= 0 && selectedIndex < CoachMatchesList.Items.Count)
+            CoachMatchesList.SelectedIndex = selectedIndex;
+        else if (CoachMatchesList.Items.Count > 0)
+            CoachMatchesList.SelectedIndex = 0;
+
+        RefreshSignedUpPlayers();
+    }
+
+    private Match? GetSelectedCoachMatch() =>
+        (CoachMatchesList.SelectedItem as ListBoxItem)?.Tag as Match;
+
+    private void CoachMatchesList_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        RefreshSignedUpPlayers();
+
+    private void RefreshSignedUpPlayers()
+    {
+        SignedUpPlayersList.Items.Clear();
+        var match = GetSelectedCoachMatch();
+        if (match == null) return;
+
+        foreach (var player in match.SignedUpPlayers)
+        {
+            bool isSelected = match.SelectedPlayers.Any(p => p.Id == player.Id);
+            SignedUpPlayersList.Items.Add(new CheckBox
+            {
+                Content = player.Name,
+                Tag = player,
+                IsChecked = isSelected,
+                IsEnabled = !match.IsLocked,
+                Margin = new Thickness(4)
+            });
+        }
+
+        LockLineupBtn.IsEnabled = !match.IsLocked && match.SignedUpPlayers.Count > 0;
+        CoachStatusText.Text = match.IsLocked
+            ? "Holdet er godkendt og LOCKED IN!"
+            : (match.SignedUpPlayers.Count == 0 ? "Ingen spillere tilmeldt endnu." : "Vælg spillere og lås holdet.");
+        CoachStatusText.Foreground = match.IsLocked ? Brushes.Green : Brushes.Black;
+    }
+
+    private void CreateMatchButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            DateTime date = MatchDatePicker.SelectedDate ?? DateTime.Today.AddDays(7);
+            _teamService.CreateMatch(OpponentBox.Text, date.AddHours(18));
+            OpponentBox.Text = "";
+            RefreshCoachMatches();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Fejl ved oprettelse");
+        }
+    }
+
+    private void LockLineupButton_Click(object sender, RoutedEventArgs e)
+    {
+        var match = GetSelectedCoachMatch();
+        if (match == null) return;
+
+        var selectedPlayers = SignedUpPlayersList.Items
+            .OfType<CheckBox>()
+            .Where(cb => cb.IsChecked == true && cb.Tag is User)
+            .Select(cb => (User)cb.Tag)
+            .ToList();
+
+        if (selectedPlayers.Count == 0)
+        {
+            MessageBox.Show("Vælg mindst én spiller før du låser holdet.", "Bemærk");
+            return;
+        }
+
+        try
+        {
+            _teamService.ConfirmAndLockLineup(match.Id, selectedPlayers);
+            RefreshCoachMatches();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Fejl");
         }
     }
 }

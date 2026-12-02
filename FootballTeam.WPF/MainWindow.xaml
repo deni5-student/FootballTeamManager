@@ -36,12 +36,47 @@
         </DockPanel>
 
         <!-- 3. TRÆNER PANEL (Klar til US-06) -->
+        <!-- 3. TRÆNER PANEL -->
         <DockPanel x:Name="CoachPanel" Visibility="Collapsed">
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,15">
                 <TextBlock x:Name="CoachWelcomeText" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
                 <Button Content="Log ud" Click="LogoutButton_Click" HorizontalAlignment="Right" Padding="12,5"/>
             </DockPanel>
-            <TextBlock Text="Træner-dashboard bygges i US-06..." FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+
+            <!-- Opret ny kamp -->
+            <Border DockPanel.Dock="Top" BorderBrush="#CCCCCC" BorderThickness="1" Padding="10" Margin="0,0,0,15" CornerRadius="4">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Modstander:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Bold"/>
+                    <TextBox x:Name="OpponentBox" Width="180" Padding="5" Margin="0,0,15,0"/>
+                    <TextBlock Text="Kampdato:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Bold"/>
+                    <DatePicker x:Name="MatchDatePicker" Width="140" Margin="0,0,15,0"/>
+                    <Button Content="➕ Opret kamp" Click="CreateMatchButton_Click" Padding="12,5" Background="#1565C0" Foreground="White" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Kampe til venstre & Udtagelse til højre -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="15"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <DockPanel Grid.Column="0">
+                    <TextBlock DockPanel.Dock="Top" Text="Kampe (vælg en kamp):" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <ListBox x:Name="CoachMatchesList" SelectionChanged="CoachMatchesList_SelectionChanged" FontSize="13"/>
+                </DockPanel>
+
+                <DockPanel Grid.Column="2">
+                    <TextBlock DockPanel.Dock="Top" Text="Tilmeldte spillere (kryds udtagne af):" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button x:Name="LockLineupBtn" Content="🔒 Godkend &amp; Lås hold" Click="LockLineupButton_Click" Padding="10" Background="#2E7D32" Foreground="White" FontWeight="Bold"/>
+                        <TextBlock x:Name="CoachStatusText" Margin="0,6,0,0" FontWeight="Bold" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <ListBox x:Name="SignedUpPlayersList" FontSize="14"/>
+                </DockPanel>
+            </Grid>
         </DockPanel>
+
     </Grid>
 </Window>
