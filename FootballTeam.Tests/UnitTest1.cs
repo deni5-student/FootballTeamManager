@@ -77,4 +77,51 @@ public class TeamServiceTests
         // Act & Assert
         Assert.Throws<ArgumentException>(() => service.CreateMatch(invalidOpponent, DateTime.Now));
     }
+    [Fact]
+    public void SignUpForMatch_ValidPlayer_AddsPlayerOnce()
+    {
+        // Arrange
+        var service = new TeamService();
+        var match = service.CreateMatch("FCK", DateTime.Now.AddDays(3));
+        var player = service.Login("jane", "1234")!;
+
+        // Act
+        service.SignUpForMatch(match.Id, player);
+        service.SignUpForMatch(match.Id, player); // Tester at dubletter ignoreres
+
+        // Assert
+        Assert.Single(match.SignedUpPlayers);
+        Assert.Equal(player.Id, match.SignedUpPlayers[0].Id);
+    }
+
+    [Fact]
+    public void CancelSignUp_SignedUpPlayer_RemovesPlayer()
+    {
+        // Arrange
+        var service = new TeamService();
+        var match = service.CreateMatch("FCK", DateTime.Now.AddDays(3));
+        var player = service.Login("jane", "1234")!;
+        service.SignUpForMatch(match.Id, player);
+
+        // Act
+        service.CancelSignUp(match.Id, player);
+
+        // Assert
+        Assert.Empty(match.SignedUpPlayers);
+    }
+
+    [Fact]
+    public void SignUpAndCancel_LockedMatch_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        var service = new TeamService();
+        var match = service.CreateMatch("FCK", DateTime.Now.AddDays(3));
+        var player = service.Login("jane", "1234")!;
+        match.IsLocked = true;
+
+        // Act & Assert
+        Assert.Throws<InvalidOperationException>(() => service.SignUpForMatch(match.Id, player));
+        Assert.Throws<InvalidOperationException>(() => service.CancelSignUp(match.Id, player));
+    }
+
 }
