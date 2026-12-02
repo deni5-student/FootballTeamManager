@@ -32,8 +32,6 @@ public class TeamService
         }
         return _users.FirstOrDefault(u => u.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase) && u.Password == password);
     }
-
-    private readonly List<Match> _matches = new();
     public IReadOnlyList<Match> Matches => _matches.AsReadOnly();
 
     public Match CreateMatch(string opponent, DateTime matchDate)
@@ -93,5 +91,12 @@ public class TeamService
         match.SelectedPlayers.AddRange(playersList);
         match.IsLocked = true;
     }
+
+    private readonly List<Match> _matches = new()
+{
+    new Match(1, "AGF", DateTime.Today.AddDays(4).AddHours(18)),
+    new Match(2, "FC Midtjylland", DateTime.Today.AddDays(11).AddHours(19))
+};
+
 
 }
