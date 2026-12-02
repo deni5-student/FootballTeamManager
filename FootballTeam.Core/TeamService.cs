@@ -47,4 +47,34 @@ public class TeamService
         _matches.Add(match);
         return match;
     }
+
+    public void SignUpForMatch(int matchId, User player)
+    {
+        var match = _matches.FirstOrDefault(m => m.Id == matchId)
+            ?? throw new ArgumentException("Kampen blev ikke fundet.", nameof(matchId));
+
+        if (match.IsLocked)
+        {
+            throw new InvalidOperationException("Kampen er låst – tilmelding er lukket.");
+        }
+
+        if (!match.SignedUpPlayers.Any(p => p.Id == player.Id))
+        {
+            match.SignedUpPlayers.Add(player);
+        }
+    }
+
+    public void CancelSignUp(int matchId, User player)
+    {
+        var match = _matches.FirstOrDefault(m => m.Id == matchId)
+            ?? throw new ArgumentException("Kampen blev ikke fundet.", nameof(matchId));
+
+        if (match.IsLocked)
+        {
+            throw new InvalidOperationException("Kampen er låst – framelding er lukket.");
+        }
+
+        match.SignedUpPlayers.RemoveAll(p => p.Id == player.Id);
+    }
+
 }
