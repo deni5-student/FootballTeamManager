@@ -48,4 +48,33 @@ public class TeamServiceTests
         // Assert
         Assert.Null(user);
     }
+
+    [Fact]
+    public void CreateMatch_ValidInput_AddsMatchToList()
+    {
+        // Arrange
+        var service = new TeamService();
+        var date = new DateTime(2026, 12, 10, 18, 30, 0);
+
+        // Act
+        var match = service.CreateMatch("AGF", date);
+
+        // Assert
+        Assert.Single(service.Matches);
+        Assert.Equal("AGF", match.Opponent);
+        Assert.Equal(date, match.MatchDate);
+        Assert.False(match.IsLocked);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void CreateMatch_EmptyOpponent_ThrowsArgumentException(string invalidOpponent)
+    {
+        // Arrange
+        var service = new TeamService();
+
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() => service.CreateMatch(invalidOpponent, DateTime.Now));
+    }
 }
