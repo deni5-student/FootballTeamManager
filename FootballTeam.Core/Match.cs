@@ -14,4 +14,6 @@ public class Match
         Opponent = opponent;
         MatchDate = matchDate;
     }
+    public List<User> SelectedPlayers { get; } = new();
+
 }
