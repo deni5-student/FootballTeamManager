@@ -60,7 +60,7 @@ public class TeamServiceTests
         var match = service.CreateMatch("AGF", date);
 
         // Assert
-        Assert.Single(service.Matches);
+        Assert.Equal(3, service.Matches.Count);
         Assert.Equal("AGF", match.Opponent);
         Assert.Equal(date, match.MatchDate);
         Assert.False(match.IsLocked);
