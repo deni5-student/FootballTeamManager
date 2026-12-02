@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="FootballTeam.Core/FootballTeam.Core.csproj" />
+  <Project Path="FootballTeam.Tests/FootballTeam.Tests.csproj" />
+  <Project Path="FootballTeam.WPF/FootballTeam.WPF.csproj" />
+</Solution>
